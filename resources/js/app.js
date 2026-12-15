@@ -155,3 +155,48 @@ if (document.readyState === 'loading') {
 } else {
     setupLiveChat();
 }
+
+const setupMobileNavigation = () => {
+    const openButton = document.getElementById('mobile-menu-open');
+    const closeButton = document.getElementById('mobile-menu-close');
+    const drawer = document.getElementById('mobile-drawer');
+    const overlay = document.getElementById('mobile-menu-overlay');
+    if (!openButton || !closeButton || !drawer || !overlay) return;
+
+    const closeMenu = (restoreFocus = true) => {
+        drawer.classList.add('-translate-x-full');
+        drawer.setAttribute('aria-hidden', 'true');
+        overlay.classList.add('hidden');
+        overlay.setAttribute('aria-hidden', 'true');
+        openButton.setAttribute('aria-expanded', 'false');
+        document.body.classList.remove('overflow-hidden');
+        if (restoreFocus) openButton.focus();
+    };
+
+    const openMenu = () => {
+        overlay.classList.remove('hidden');
+        overlay.setAttribute('aria-hidden', 'false');
+        drawer.classList.remove('-translate-x-full');
+        drawer.setAttribute('aria-hidden', 'false');
+        openButton.setAttribute('aria-expanded', 'true');
+        document.body.classList.add('overflow-hidden');
+        closeButton.focus();
+    };
+
+    openButton.addEventListener('click', openMenu);
+    closeButton.addEventListener('click', () => closeMenu());
+    overlay.addEventListener('click', () => closeMenu());
+    drawer.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => closeMenu(false)));
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && openButton.getAttribute('aria-expanded') === 'true') closeMenu();
+    });
+    window.addEventListener('resize', () => {
+        if (window.matchMedia('(min-width: 1024px)').matches && openButton.getAttribute('aria-expanded') === 'true') closeMenu(false);
+    });
+};
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupMobileNavigation, { once: true });
+} else {
+    setupMobileNavigation();
+}

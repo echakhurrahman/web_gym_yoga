@@ -78,15 +78,58 @@
             </div>
         </aside>
 
+        <div id="mobile-menu-overlay" class="fixed inset-0 z-40 hidden bg-slate-950/60 lg:hidden" aria-hidden="true"></div>
+        <aside id="mobile-drawer" class="fixed inset-y-0 left-0 z-50 flex w-80 max-w-[85vw] -translate-x-full flex-col bg-[#102f2b] text-white shadow-2xl transition-transform duration-200 lg:hidden" aria-hidden="true" aria-label="Menu navigasi mobile">
+            <div class="flex items-center justify-between border-b border-white/10 px-5 py-5">
+                <a href="{{ route('dashboard') }}" class="flex items-center gap-3"><x-brand-logo light /></a>
+                <button type="button" id="mobile-menu-close" class="grid h-10 w-10 place-items-center rounded-xl border border-white/15 text-xl text-white hover:bg-white/10" aria-label="Tutup menu">×</button>
+            </div>
+            <nav class="flex-1 space-y-1 overflow-y-auto px-4 py-4">
+                <p class="px-4 pb-2 pt-2 text-[10px] font-bold uppercase tracking-[0.25em] text-emerald-100/50">Menu utama</p>
+                <a href="{{ route('dashboard') }}" class="block rounded-xl px-4 py-3 text-sm font-semibold text-emerald-50/80 hover:bg-white/10">Dashboard</a>
+                <a href="{{ route('chat.index') }}" class="block rounded-xl px-4 py-3 text-sm font-semibold text-emerald-50/80 hover:bg-white/10">Live Chat</a>
+                @if(auth()->user()->isAdmin())
+                    <a href="{{ route('admin.plans.index') }}" class="block rounded-xl px-4 py-3 text-sm font-semibold text-emerald-50/80 hover:bg-white/10">Paket Langganan</a>
+                    <a href="{{ route('admin.subscriptions.index') }}" class="block rounded-xl px-4 py-3 text-sm font-semibold text-emerald-50/80 hover:bg-white/10">Pengajuan Paket</a>
+                    <a href="{{ route('admin.classes.index') }}" class="block rounded-xl px-4 py-3 text-sm font-semibold text-emerald-50/80 hover:bg-white/10">Kelola Kelas</a>
+                    <a href="{{ route('admin.schedules.index') }}" class="block rounded-xl px-4 py-3 text-sm font-semibold text-emerald-50/80 hover:bg-white/10">Jadwal</a>
+                    <a href="{{ route('admin.trainers.index') }}" class="block rounded-xl px-4 py-3 text-sm font-semibold text-emerald-50/80 hover:bg-white/10">Instruktur</a>
+                    <a href="{{ route('admin.members.index') }}" class="block rounded-xl px-4 py-3 text-sm font-semibold text-emerald-50/80 hover:bg-white/10">Member</a>
+                @elseif(auth()->user()->isTrainer())
+                    <a href="{{ route('trainer.profile.edit') }}" class="block rounded-xl px-4 py-3 text-sm font-semibold text-emerald-50/80 hover:bg-white/10">Profil Trainer</a>
+                    <a href="{{ route('trainer.schedule') }}" class="block rounded-xl px-4 py-3 text-sm font-semibold text-emerald-50/80 hover:bg-white/10">Jadwal Mengajar</a>
+                @else
+                    <a href="{{ route('trainers.index') }}" class="block rounded-xl px-4 py-3 text-sm font-semibold text-emerald-50/80 hover:bg-white/10">Trainer</a>
+                    <a href="{{ route('plans.index') }}" class="block rounded-xl px-4 py-3 text-sm font-semibold text-emerald-50/80 hover:bg-white/10">Paket Langganan</a>
+                    <a href="{{ route('member.subscriptions.index') }}" class="block rounded-xl px-4 py-3 text-sm font-semibold text-emerald-50/80 hover:bg-white/10">Langganan Saya</a>
+                    <a href="{{ route('schedules.index') }}" class="block rounded-xl px-4 py-3 text-sm font-semibold text-emerald-50/80 hover:bg-white/10">Jadwal Kelas</a>
+                    <a href="{{ route('member.history') }}" class="block rounded-xl px-4 py-3 text-sm font-semibold text-emerald-50/80 hover:bg-white/10">Riwayat Booking</a>
+                @endif
+            </nav>
+            <div class="border-t border-white/10 p-4">
+                <a href="{{ route('profile.edit') }}" class="mb-4 flex items-center gap-3 rounded-xl p-2 hover:bg-white/5">
+                    <span class="grid h-11 w-11 place-items-center rounded-full bg-[#dff46b] font-bold text-[#102f2b]">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
+                    <span class="min-w-0"><span class="block truncate text-sm font-bold">{{ auth()->user()->name }}</span><span class="text-xs capitalize text-emerald-100/60">Profil {{ auth()->user()->role }}</span></span>
+                </a>
+                <form method="POST" action="{{ route('logout') }}">@csrf<button class="w-full rounded-xl border border-white/15 px-4 py-3 text-sm font-bold text-white hover:bg-white/10">Keluar</button></form>
+            </div>
+        </aside>
+
         <main class="min-w-0 flex-1 overflow-x-hidden">
             <header class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 bg-white/80 px-5 py-4 backdrop-blur lg:px-10">
-                <div class="min-w-0">
+                <div class="flex min-w-0 items-center gap-3">
+                    <button type="button" id="mobile-menu-open" aria-controls="mobile-drawer" aria-expanded="false" aria-label="Buka menu navigasi" class="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-xl font-bold text-slate-700 hover:bg-slate-50 lg:hidden">
+                        <span aria-hidden="true">☰</span>
+                    </button>
+                    <div class="min-w-0">
                     <p class="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">Ready to Yoga</p>
-                    <h1 class="text-xl font-bold tracking-tight text-slate-900">@yield('heading')</h1>
+                    <h1 class="truncate text-xl font-bold tracking-tight text-slate-900">@yield('heading')</h1>
+                    </div>
                 </div>
                 <div class="flex items-center gap-3">
                     <button type="button" id="theme-toggle" aria-label="Aktifkan mode gelap" aria-pressed="false" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50"><span id="theme-toggle-label">Mode gelap</span></button>
-                    <span class="shrink-0 rounded-full bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 sm:px-4">{{ now()->translatedFormat('l, d M Y') }}</span>
+                    <form method="POST" action="{{ route('logout') }}" class="lg:hidden">@csrf<button class="rounded-xl bg-[#102f2b] px-3 py-2 text-sm font-bold text-white hover:bg-[#19453e]">Keluar</button></form>
+                    <span class="hidden shrink-0 rounded-full bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 sm:inline-flex sm:px-4">{{ now()->translatedFormat('l, d M Y') }}</span>
                 </div>
             </header>
 
