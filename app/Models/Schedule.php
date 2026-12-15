@@ -17,6 +17,8 @@ class Schedule extends Model
         'location',
         'capacity',
         'status',
+        'session_focus',
+        'equipment_required',
     ];
 
     protected function casts(): array

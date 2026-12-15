@@ -32,12 +32,15 @@ class DashboardController extends Controller
         }
 
         if ($user->isTrainer()) {
+            $reviews = $user->trainerReviews()->with(['member', 'schedule.gymClass'])->latest()->paginate(8, ['*'], 'reviews');
+
             return view('dashboards.trainer', [
                 'schedules' => Schedule::with(['gymClass', 'confirmedBookings.user'])
                     ->where('trainer_id', $user->id)
-                    ->where('starts_at', '>=', now())
-                    ->orderBy('starts_at')
-                    ->get(),
+                    ->orderByDesc('starts_at')
+                    ->paginate(8, ['*'], 'schedules'),
+                'averageRating' => $user->trainerReviews()->avg('rating'),
+                'reviews' => $reviews,
             ]);
         }
 

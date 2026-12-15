@@ -79,8 +79,8 @@ class TrainerController extends Controller
     public function destroy(User $trainer): RedirectResponse
     {
         abort_unless($trainer->isTrainer(), 404);
-        $trainer->delete();
+        $trainer->update(['is_active' => false]);
 
-        return back()->with('success', 'Instruktur berhasil dihapus.');
+        return back()->with('success', 'Akun instruktur dinonaktifkan. Data dan relasinya tetap tersimpan.');
     }
 }

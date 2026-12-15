@@ -14,6 +14,7 @@ class Booking extends Model
         'schedule_id',
         'status',
         'booked_at',
+        'attendance_status',
     ];
 
     protected function casts(): array

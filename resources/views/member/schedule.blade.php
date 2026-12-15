@@ -41,6 +41,12 @@
                     <p><strong class="text-slate-700">Waktu:</strong> {{ $schedule->starts_at->translatedFormat('l, d M · H:i') }}</p>
                     <p><strong class="text-slate-700">Lokasi:</strong> {{ $schedule->location }}</p>
                 </div>
+                @if($schedule->session_focus || $schedule->equipment_required)
+                    <div class="mt-4 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-950">
+                        @if($schedule->session_focus)<p><strong>Fokus sesi:</strong> {{ $schedule->session_focus }}</p>@endif
+                        @if($schedule->equipment_required)<p class="mt-2"><strong>Perlengkapan:</strong> {{ $schedule->equipment_required }}</p>@endif
+                    </div>
+                @endif
                 @if($isBooked)
                     <button disabled class="mt-5 w-full rounded-xl bg-slate-100 py-3 text-sm font-bold text-slate-400">Sudah dibooking</button>
                 @else

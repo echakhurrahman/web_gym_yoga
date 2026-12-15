@@ -24,13 +24,8 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+        if (! Auth::attempt($credentials + ['is_active' => true], $request->boolean('remember'))) {
             return back()->withErrors(['email' => 'Email atau password tidak sesuai.'])->onlyInput('email');
-        }
-
-        if (! Auth::user()->is_active) {
-            Auth::logout();
-            return back()->withErrors(['email' => 'Akun Anda tidak aktif.'])->onlyInput('email');
         }
 
         $request->session()->regenerate();

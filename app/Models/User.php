@@ -27,6 +27,7 @@ class User extends Authenticatable
         'bio',
         'is_active',
         'avatar',
+        'certificate_path',
     ];
 
     /**
@@ -49,6 +50,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean',
         ];
     }
 
@@ -60,6 +62,41 @@ class User extends Authenticatable
     public function bookings()
     {
         return $this->hasMany(Booking::class);
+    }
+
+    public function sentChatMessages()
+    {
+        return $this->hasMany(ChatMessage::class, 'sender_id');
+    }
+
+    public function receivedChatMessages()
+    {
+        return $this->hasMany(ChatMessage::class, 'receiver_id');
+    }
+
+    public function membershipSubscriptions()
+    {
+        return $this->hasMany(MembershipSubscription::class, 'member_id');
+    }
+
+    public function trainerProfile()
+    {
+        return $this->hasOne(TrainerProfile::class);
+    }
+
+    public function trainerReviews()
+    {
+        return $this->hasMany(TrainerReview::class, 'trainer_id');
+    }
+
+    public function reviewsWritten()
+    {
+        return $this->hasMany(TrainerReview::class, 'member_id');
+    }
+
+    public function averageRating(): ?float
+    {
+        return $this->trainerReviews()->avg('rating');
     }
 
     public function isAdmin(): bool
@@ -79,6 +116,19 @@ class User extends Authenticatable
 
     public function getAvatarUrlAttribute(): ?string
     {
-        return $this->avatar ? asset($this->avatar) : null;
+        if (! $this->avatar) {
+            return null;
+        }
+
+        return str_starts_with($this->avatar, 'avatars/')
+            ? route('profile.avatar', $this->id)
+            : asset($this->avatar);
+    }
+
+    public function getCertificateUrlAttribute(): ?string
+    {
+        return $this->certificate_path
+            ? route('profile.certificate')
+            : null;
     }
 }

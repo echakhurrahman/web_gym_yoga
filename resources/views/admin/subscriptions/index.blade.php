@@ -1,0 +1,10 @@
+@extends('layouts.app')
+@section('title', 'Pengajuan Langganan')
+@section('heading', 'Pengajuan Langganan Member')
+@section('content')
+<div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white"><table class="w-full text-left text-sm"><thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="p-4">Member</th><th class="p-4">Paket</th><th class="p-4">Tanggal pengajuan</th><th class="p-4">Status</th><th class="p-4">Periode</th><th class="p-4">Aksi</th></tr></thead><tbody class="divide-y divide-slate-100">
+@forelse($subscriptions as $subscription)
+<tr><td class="p-4"><p class="font-bold">{{ $subscription->member->name }}</p><p class="text-xs text-slate-500">{{ $subscription->member->email }}</p></td><td class="p-4">{{ $subscription->plan->name }}<p class="text-xs text-slate-500">Rp {{ number_format($subscription->plan->price,0,',','.') }}</p></td><td class="p-4">{{ $subscription->applied_at->translatedFormat('d M Y H:i') }}</td><td class="p-4">{{ ['pending' => 'Menunggu', 'active' => 'Aktif', 'rejected' => 'Ditolak', 'expired' => 'Kedaluwarsa'][$subscription->status] ?? $subscription->status }}</td><td class="p-4">@if($subscription->starts_at){{ $subscription->starts_at->translatedFormat('d M Y') }} – {{ $subscription->ends_at?->translatedFormat('d M Y') }}@else—@endif</td><td class="p-4">@if($subscription->status === 'pending')<div class="flex gap-2"><form method="POST" action="{{ route('admin.subscriptions.status',$subscription) }}">@csrf @method('PATCH')<input type="hidden" name="status" value="active"><button class="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white">Aktifkan</button></form><form method="POST" action="{{ route('admin.subscriptions.status',$subscription) }}">@csrf @method('PATCH')<input type="hidden" name="status" value="rejected"><button class="rounded-lg bg-red-50 px-3 py-2 text-xs font-bold text-red-700">Tolak</button></form></div>@else—@endif</td></tr>
+@empty<tr><td colspan="6" class="p-10 text-center text-slate-500">Belum ada pengajuan langganan.</td></tr>@endforelse
+</tbody></table></div><div class="mt-5">{{ $subscriptions->links() }}</div>
+@endsection

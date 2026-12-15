@@ -16,7 +16,7 @@
                 <h3 class="mt-5 text-lg font-bold text-slate-900">{{ $trainer->name }}</h3>
                 <p class="mt-1 text-sm text-slate-500">{{ $trainer->email }}</p>
                 <p class="mt-4 line-clamp-2 text-xs leading-6 text-slate-400">{{ $trainer->bio ?: 'Belum ada profil instruktur.' }}</p>
-                <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4"><span class="text-xs text-slate-400">{{ $trainer->schedules_count }} jadwal mengajar</span><div class="flex gap-3"><a href="{{ route('admin.trainers.edit', $trainer) }}" class="text-xs font-bold text-emerald-700">Edit</a><form method="POST" action="{{ route('admin.trainers.destroy', $trainer) }}" onsubmit="return confirm('Hapus instruktur ini?')">@csrf @method('DELETE')<button class="text-xs font-bold text-red-600">Hapus</button></form></div></div>
+                <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4"><span class="text-xs text-slate-400">{{ $trainer->schedules_count }} jadwal mengajar</span><div class="flex gap-3"><a href="{{ route('admin.trainers.edit', $trainer) }}" class="text-xs font-bold text-emerald-700">{{ $trainer->is_active ? 'Edit' : 'Aktifkan / Edit' }}</a>@if($trainer->is_active)<form method="POST" action="{{ route('admin.trainers.destroy', $trainer) }}">@csrf @method('DELETE')<button class="text-xs font-bold text-red-600">Nonaktifkan</button></form>@endif</div></div>
             </article>
         @empty
             <p class="col-span-full rounded-2xl border border-dashed border-slate-300 p-12 text-center text-slate-400">Belum ada instruktur.</p>
